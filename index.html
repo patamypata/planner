@@ -327,10 +327,10 @@
   .summary-line .del { color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 2px; }
   .summary-line .del:hover { color: var(--red); }
 
-  nav.tabs { display: flex; gap: 6px; padding: 0 14px 12px; overflow-x: auto; scrollbar-width: none; }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 12px; }
   nav.tabs::-webkit-scrollbar { display: none; }
   nav.tabs button {
-    flex: 1 0 auto; min-width: 72px; border: 1px solid var(--card-border); background: var(--nav-bg); color: var(--muted);
+    flex: 1 1 auto; min-width: 72px; border: 1px solid var(--card-border); background: var(--nav-bg); color: var(--muted);
     padding: 10px 8px; border-radius: 10px; font-size: 13px; cursor: pointer; white-space: nowrap;
     transition: all .15s;
   }
@@ -459,6 +459,29 @@
     padding: 1px 7px; margin-left: 8px; background: color-mix(in srgb, var(--accent) 8%, transparent);
   }
 
+  /* 语音与图片 */
+  .media-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .media-row .btn { flex: 0 0 auto; padding: 6px 12px; font-size: 12px; }
+  .media-row .btn.rec-on { border-color: var(--red); color: var(--red); animation: recblink 1.1s infinite; }
+  @keyframes recblink { 50% { opacity: .45; } }
+  .media-status { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .media-box { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .media-box audio, .entry audio { width: 100%; height: 34px; display: block; }
+  .entry audio { margin-top: 6px; }
+  .media-audio { display: flex; align-items: center; gap: 8px; }
+  .media-audio audio { flex: 1; }
+  .chip-x { cursor: pointer; color: var(--muted); font-size: 14px; padding: 2px 5px; flex-shrink: 0; }
+  .chip-x:hover { color: var(--red); }
+  .thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .entry .thumbs { margin-top: 6px; }
+  .thumb {
+    width: 64px; height: 64px; object-fit: cover; border-radius: 8px;
+    border: 1px solid var(--card-border); cursor: zoom-in; display: block;
+  }
+  #imgDlg { max-width: 92vw; }
+  #imgDlgImg { max-width: 100%; max-height: 68vh; display: block; border-radius: 8px; }
+
+
   .date-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
   .date-bar input { flex: 1; }
   .quick-cats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
@@ -494,6 +517,57 @@
   }
   dialog label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px; letter-spacing: 1px; }
   dialog textarea { min-height: 58px; }
+
+  /* ── 来信 · 信箱 ── */
+  .letter-sub { font-size: 12px; color: var(--muted); line-height: 1.75; margin: 0 0 10px; }
+  .letter-seal {
+    display: flex; align-items: center; gap: 12px; cursor: pointer;
+    border: 1px dashed color-mix(in srgb, var(--gold) 55%, transparent);
+    border-radius: 12px; padding: 14px; margin-bottom: 10px;
+    background: color-mix(in srgb, var(--gold) 8%, transparent);
+  }
+  .letter-seal:hover { border-color: var(--gold); }
+  .letter-seal .env { font-size: 26px; line-height: 1; }
+  .letter-seal .txt { flex: 1; font-size: 13px; color: var(--text); }
+  .letter-seal .txt small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+  .letter-seal .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex: 0 0 auto; }
+  .letter-item { border-bottom: 1px dashed var(--sep); padding: 10px 2px; cursor: pointer; font-size: 13px; }
+  .letter-item:last-child { border-bottom: none; }
+  .letter-item:hover .lt-title { color: var(--accent); }
+  .letter-item .lt-title { display: flex; justify-content: space-between; gap: 8px; }
+  .letter-item .lt-date { color: var(--muted); font-size: 11px; flex: 0 0 auto; }
+  .letter-item .lt-preview { color: var(--muted); font-size: 12px; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .letter-item .lt-tag { color: var(--gold); font-size: 11px; }
+  .letter-paper {
+    line-height: 1.95; font-size: 14px; white-space: pre-wrap; word-break: break-word;
+    background: color-mix(in srgb, var(--gold) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+    border-radius: 10px; padding: 16px; margin: 10px 0 14px;
+    max-height: 46vh; overflow-y: auto;
+  }
+  .letter-paper .lp-sign { display: block; text-align: right; color: var(--muted); font-size: 12px; margin-top: 14px; }
+  .letter-attach {
+    font-size: 12px; color: var(--muted); background: color-mix(in srgb, var(--accent) 8%, transparent);
+    border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+    white-space: pre-wrap; max-height: 170px; overflow-y: auto; line-height: 1.7;
+  }
+  .letter-note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+  .letter-note.ok { color: var(--green); }
+  .letter-banner {
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    margin: 0 14px 12px; padding: 12px 14px;
+    border: 1px dashed color-mix(in srgb, var(--gold) 55%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--gold) 10%, transparent);
+    color: var(--text); font-size: 13px;
+  }
+  .letter-banner:hover { border-color: var(--gold); }
+  .letter-banner .lb-arrow { margin-left: auto; color: var(--gold); }
+  nav.tabs button.has-unread { position: relative; }
+  nav.tabs button.has-unread::after {
+    content: ""; position: absolute; top: 5px; right: 6px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--red);
+  }
 </style>
 </head>
 <body>
@@ -517,6 +591,12 @@
   <div class="date" id="todayText"></div>
 </header>
 
+<div id="letterBanner" class="letter-banner" style="display:none">
+  <span>✉</span>
+  <span id="letterBannerTxt">有一封回信在等你</span>
+  <span class="lb-arrow">→</span>
+</div>
+
 <div class="stats-row">
   <div class="stat"><div class="label" data-i18n="stat1">今日试炼</div><div class="value" id="statTasks">-</div></div>
   <div class="stat"><div class="label" data-i18n="stat2">今日支出</div><div class="value red" id="statSpend">-</div></div>
@@ -525,6 +605,7 @@
 
 <nav class="tabs">
   <button data-tab="todo" class="active" data-i18n="tabTodo">⚔️ 试炼</button>
+  <button data-tab="letters" data-li18n="tabLetter">✉ 来信</button>
   <button data-tab="progress" data-i18n="tabProgress">📜 记录</button>
   <button data-tab="inspire" data-i18n="tabInspire">✦ 灵感</button>
   <button data-tab="money" data-i18n="tabMoney">💰 卢比</button>
@@ -564,6 +645,13 @@
         <input type="date" id="progressDate">
       </div>
       <textarea id="progressInput" data-i18n-ph="logPh" placeholder="记录今天的冒险日志：进展、心得、遭遇的敌人…"></textarea>
+      <div class="media-row">
+        <button class="btn ghost" id="recBtnP" data-i18n="voiceBtn">🎤 语音</button>
+        <button class="btn ghost" id="imgBtnP" data-i18n="imgBtn">🖼️ 图片</button>
+        <span class="media-status" id="sttStatusP"></span>
+      </div>
+      <div class="media-box" id="mediaP" style="display:none"></div>
+      <input type="file" id="fileP" accept="image/*" multiple hidden>
       <div class="row" style="margin-top:10px">
         <button class="btn" id="addProgressBtn" data-i18n="addLog" style="flex:0 0 auto">刻录记录</button>
       </div>
@@ -583,6 +671,13 @@
       <select id="ideaLink">
         <option value="" data-i18n="ideaLinkNone">— 不关联，独立灵感 —</option>
       </select>
+      <div class="media-row">
+        <button class="btn ghost" id="recBtnI" data-i18n="voiceBtn">🎤 语音</button>
+        <button class="btn ghost" id="imgBtnI" data-i18n="imgBtn">🖼️ 图片</button>
+        <span class="media-status" id="sttStatusI"></span>
+      </div>
+      <div class="media-box" id="mediaI" style="display:none"></div>
+      <input type="file" id="fileI" accept="image/*" multiple hidden>
       <button class="btn gold" id="addIdeaBtn" data-i18n="addIdea" style="margin-top:12px;width:100%">✦ 收入灵感袋</button>
     </div>
     <div class="card">
@@ -684,6 +779,47 @@
     </div>
     <div class="foot-note" data-i18n="foot">HYRULE · ADVENTURE LOG ◆ 数据仅存于本机</div>
   </section>
+
+  <!-- 来信 -->
+  <section id="tab-letters" style="display:none">
+    <div class="card">
+      <h2><span data-li18n="inboxTitle">◆ 信箱</span> <span class="hint" id="letterUnread"></span></h2>
+      <div id="letterUnreadBox"></div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn ghost" id="letterCheckBtn" data-li18n="checkReply">检查新回信</button>
+        <button class="btn ghost" id="letterPasteBtn" data-li18n="pasteReply">手动放入回信</button>
+      </div>
+      <h2 style="margin-bottom:8px"><span data-li18n="listTitle">◆ 往来信件</span></h2>
+      <div id="letterList"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-li18n="writeTitle">◆ 写一封信</h2>
+      <p class="letter-sub" data-li18n="writeDesc"></p>
+      <div class="chips" id="penpalChips" style="margin-top:0;margin-bottom:10px"></div>
+      <textarea id="letterInput" data-li18n-ph="letterPh" placeholder="想说什么就写什么……" style="min-height:110px"></textarea>
+      <div class="media-row">
+        <button class="btn ghost" id="letterVoiceBtn" data-li18n="voiceBtn">🎤 语音</button>
+        <button class="btn ghost" id="letterTodayBtn" data-li18n="attachToday">＋ 附上今日全部记录</button>
+        <span class="media-status" id="letterSttStatus"></span>
+      </div>
+      <div class="letter-attach" id="letterAttach" style="display:none"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" id="letterCopyBtn" data-li18n="copyLetter">复制给 AI</button>
+        <button class="btn gold" id="letterSendBtn" data-li18n="sendLetter">寄出</button>
+      </div>
+      <div class="letter-note" id="letterSendStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-li18n="howTitle">◆ 回信是怎么来的</h2>
+      <p class="letter-sub" data-li18n="howDesc"></p>
+      <div class="row">
+        <button class="btn ghost" id="letterFolderBtn" data-li18n="linkFolder">① 授权信箱文件夹</button>
+      </div>
+      <div class="letter-note" id="letterFolderStatus"></div>
+    </div>
+  </section>
 </main>
 
 <!-- 任务详情弹窗 -->
@@ -715,6 +851,14 @@
   </div>
 </dialog>
 
+<!-- 图片查看弹窗 -->
+<dialog id="imgDlg">
+  <img id="imgDlgImg" alt="">
+  <div class="row" style="margin-top:12px">
+    <button class="btn ghost" id="imgDlgClose" style="flex:1" data-i18n="btnCancel">取消</button>
+  </div>
+</dialog>
+
 <!-- 通用编辑弹窗 -->
 <dialog id="editDlg">
   <h3 data-i18n="editEntry">◆ 修改记录</h3>
@@ -722,6 +866,30 @@
   <div class="row" style="margin-top:16px">
     <button class="btn ghost" id="editCancel" data-i18n="btnCancel">取消</button>
     <button class="btn" id="editSave" data-i18n="btnSave">保存</button>
+  </div>
+</dialog>
+
+<!-- 拆信 -->
+<dialog id="letterDlg">
+  <h3 id="letterDlgTitle">✉ 一封信</h3>
+  <div class="letter-sub" id="letterDlgMeta"></div>
+  <div class="letter-paper" id="letterDlgBody"></div>
+  <div class="row">
+    <button class="btn ghost" id="letterDlgDelete" data-li18n="letterDlgDelete">删掉这封</button>
+    <button class="btn" id="letterDlgClose" data-li18n="letterDlgClose">收好</button>
+  </div>
+</dialog>
+
+<!-- 手动放入回信 -->
+<dialog id="replyDlg">
+  <h3 data-li18n="replyDlgTitle">✦ 放入一封回信</h3>
+  <label data-li18n="replyPersona">署名 / 身份</label>
+  <input type="text" id="replyPersona" data-li18n-ph="replyPersonaPh" placeholder="比如：诗人、老朋友">
+  <label data-li18n="replyTextLbl">回信内容</label>
+  <textarea id="replyText" data-li18n-ph="replyTextPh" placeholder="把回信粘贴在这里…" style="min-height:140px"></textarea>
+  <div class="row" style="margin-top:16px">
+    <button class="btn ghost" id="replyCancel" data-li18n="replyCancel">取消</button>
+    <button class="btn" id="replySave" data-li18n="replySave">收进信箱</button>
   </div>
 </dialog>
 
@@ -768,7 +936,12 @@
       confirmClear: "将删除全部试炼、日志、灵感与卢比记录，且无法恢复！确定清空？",
       ideaNeed: "先写下灵感内容 ✦", amountBad: "请输入正确的金额",
       tabDiet: "🍲 料理", dietTitle: "◆ 今天的料理", dietPh: "今天吃了什么？烤苹果还是兽肉饭…", addDiet: "下锅",
-      dietListTitle: "◆ 料理账", dietEmpty: "今天还没开火 🍲", confirmDelDiet: "倒掉这道料理？", themeHint: "「自动」在 18:00 与 6:00 之间为白天"
+      dietListTitle: "◆ 料理账", dietEmpty: "今天还没开火 🍲", confirmDelDiet: "倒掉这道料理？", themeHint: "「自动」在 18:00 与 6:00 之间为白天",
+      voiceBtn: "🎤 语音", voiceStop: "⏹ 停止", voiceRec: "记录中…", voiceReady: "语音",
+      voiceFail: "这台浏览器不支持录音，试试 Chrome 或 Edge", voicePerm: "拿不到麦克风权限，请在浏览器地址栏允许使用麦克风",
+      sttNo: "这台浏览器不支持语音转文字，仅保存录音", sttFail: "没听清内容，录音已留好，文字可手动补写",
+      imgBtn: "🖼️ 图片", imgMax: "一条记录最多带 4 张图", imgFail: "这张图片读取失败，已跳过",
+      quotaFull: "石碑空间不够了：这条的语音/图片没能存下（文字已保存）。可删除旧记录，或用小一点的图片"
     },
     wes: {
       title: "门童手记", rune: "◆ ─── MENDEL ／ 1932 ─── ◆",
@@ -803,7 +976,12 @@
       confirmClear: "全部行李将清空且无法找回！确定？",
       ideaNeed: "先写明信片内容 ✉️", amountBad: "请输入正确的金额",
       tabDiet: "🥐 茶点", dietTitle: "◆ 今天的茶点", dietPh: "今天享用了什么？可颂还是马卡龙…", addDiet: "上桌",
-      dietListTitle: "◆ 茶点记录", dietEmpty: "今天还没用茶点 🥐", confirmDelDiet: "撤下这碟茶点？", themeHint: "「自动」在 18:00 与 6:00 之间为白天"
+      dietListTitle: "◆ 茶点记录", dietEmpty: "今天还没用茶点 🥐", confirmDelDiet: "撤下这碟茶点？", themeHint: "「自动」在 18:00 与 6:00 之间为白天",
+      voiceBtn: "🎤 留声", voiceStop: "⏹ 到此为止", voiceRec: "正在留声…", voiceReady: "留声",
+      voiceFail: "这台浏览器不支持录音，试试 Chrome 或 Edge", voicePerm: "拿不到麦克风权限，请在浏览器地址栏允许使用麦克风",
+      sttNo: "这台浏览器不支持转写，仅保存留声", sttFail: "没听真切，留声已收好，文字可手动补上",
+      imgBtn: "🖼️ 明信片", imgMax: "一页最多贴 4 张", imgFail: "这张读取失败，先放一边了",
+      quotaFull: "行李箱塞满了：这条的留声/照片没能存下（文字已存好）。可清点旧物，或换小些的照片"
     },
     madmen: {
       title: "麦迪逊手帐", rune: "◆ ─── MADISON ／ AVE. ─── ◆",
@@ -838,7 +1016,12 @@
       confirmClear: "全部档案将销毁且无法恢复！确定？",
       ideaNeed: "先写下点子 💡", amountBad: "请输入正确的金额",
       tabDiet: "🍽️ 应酬", dietTitle: "◆ 今天吃了什么", dietPh: "牛排还是三明治？还是又一杯…", addDiet: "记录",
-      dietListTitle: "◆ 餐桌纪要", dietEmpty: "今天还没吃饭 🍽️", confirmDelDiet: "撤掉这道菜？", themeHint: "「自动」在 18:00 与 6:00 之间为白天"
+      dietListTitle: "◆ 餐桌纪要", dietEmpty: "今天还没吃饭 🍽️", confirmDelDiet: "撤掉这道菜？", themeHint: "「自动」在 18:00 与 6:00 之间为白天",
+      voiceBtn: "🎤 录音", voiceStop: "⏹ 停止", voiceRec: "录音中…", voiceReady: "录音",
+      voiceFail: "这台浏览器不支持录音，试试 Chrome 或 Edge", voicePerm: "拿不到麦克风权限，请在浏览器地址栏允许使用麦克风",
+      sttNo: "这台浏览器不支持转写，仅保存录音", sttFail: "没听清内容，录音已保存，文字可手动补写",
+      imgBtn: "🖼️ 照片", imgMax: "一条纪要最多 4 张", imgFail: "这张照片读取失败，已跳过",
+      quotaFull: "档案柜满了：这条的录音/照片没能存档（文字已存档）。可清理旧档案，或用小些的照片"
     },
     lost: {
       title: "蓝调时刻", rune: "◆ ─── TOKYO ／ 25:00 ─── ◆",
@@ -873,7 +1056,12 @@
       confirmClear: "保险箱将被清空且无法恢复！确定？",
       ideaNeed: "先写一句吧 🥃", amountBad: "请输入正确的金额",
       tabDiet: "🍜 拉面", dietTitle: "◆ 今天吃了什么", dietPh: "拉面、饭团，还是便利店的关东煮…", addDiet: "开动",
-      dietListTitle: "◆ 进食记录", dietEmpty: "胃还空着 🍜", confirmDelDiet: "清掉这条记录？", themeHint: "「自动」在 18:00 与 6:00 之间为白天"
+      dietListTitle: "◆ 进食记录", dietEmpty: "胃还空着 🍜", confirmDelDiet: "清掉这条记录？", themeHint: "「自动」在 18:00 与 6:00 之间为白天",
+      voiceBtn: "🎤 声音", voiceStop: "⏹ 好了", voiceRec: "听着呢…", voiceReady: "声音",
+      voiceFail: "这台浏览器不支持录音，试试 Chrome 或 Edge", voicePerm: "拿不到麦克风权限，请在浏览器地址栏允许使用麦克风",
+      sttNo: "这台浏览器不支持转写，仅保存声音", sttFail: "没听清说了什么，声音已留下，文字可手动补上",
+      imgBtn: "🖼️ 拍立得", imgMax: "一次最多 4 张", imgFail: "这张洗不出来，换一张吧",
+      quotaFull: "房间堆满了：这条的声音/照片没能留下（文字已留下）。可扔掉一些旧的，或用小些的照片"
     }
   };
 
@@ -903,12 +1091,81 @@
   }
   function T(k) { return I18N[getThemePref()][k]; }
 
+  /* ── 来信模块文案：基础字典 + 各主题只覆盖有差异的几句 ── */
+  var LETTER_BASE = {
+    tabLetter: "✉ 来信", inboxTitle: "◆ 信箱", writeTitle: "◆ 写一封信",
+    writeDesc: "写给谁都可以：朋友、咨询师、诗人、魔法师……也可以交给偶然。信会在第二天清晨被回，第一次打开手帐时拆开。",
+    letterPh: "想说什么就写什么，几句话也行……",
+    voiceBtn: "🎤 语音", voiceStop: "■ 停止", voiceRec: "正在听…",
+    voiceNo: "此浏览器不支持语音转写，可直接打字或用输入法麦克风",
+    attachToday: "＋ 附上今日全部记录", attachOff: "✓ 已附今日记录（点击取消）",
+    copyLetter: "复制给 AI", sendLetter: "寄出",
+    sendNeed: "先写点什么，或附上今日记录 ✉",
+    sendOk: "已寄出，明早会有回信。",
+    sendFallback: "已寄出并存进本地信箱。浏览器未授权文件夹，已下载发件文件，请把它放进手帐目录的 letters/outbox/；也可点「复制给 AI」直接找 WorkBuddy 要回信。",
+    copied: "已复制。粘贴给 WorkBuddy 就能拿到回信，再点「手动放入回信」收进信箱。",
+    copyFail: "复制失败，请手动选中文字复制",
+    todayEmpty: "今天还没有任何记录 ✦",
+    unreadUnit: "封未读", sealHint: "有一封回信在等你",
+    inboxEmpty: "信箱还是空的，写第一封信吧 ✉",
+    howTitle: "◆ 回信是怎么来的",
+    howDesc: "回信由 WorkBuddy 每天清晨定时写好，放进手帐目录的 letters/inbox.js；页面第二天第一次打开时自动拆信。首次需授权一次文件夹；不方便授权时，用「复制给 AI」与「手动放入回信」也能完整走通。",
+    linkFolder: "① 授权信箱文件夹", checkReply: "检查新回信", pasteReply: "② 手动放入回信",
+    folderOk: "已连接信箱文件夹，之后寄信会自动投进 letters/outbox/",
+    folderFail: "未授权或浏览器不支持，可改用「复制给 AI」通道",
+    folderNo: "当前浏览器不支持文件夹授权（建议 Chrome / Edge），请用「复制给 AI」通道",
+    checkedNone: "暂时没有新回信，明早再来看看", checkedNew: "收到新回信：",
+    replyDlgTitle: "✦ 放入一封回信", replyPersona: "署名 / 身份",
+    replyPersonaPh: "比如：诗人、老朋友、一位陌生人…", replyTextLbl: "回信内容",
+    replyTextPh: "把回信粘贴在这里…", replySave: "收进信箱", replyCancel: "取消",
+    replyNeed: "先粘贴回信内容 ✉",
+    letterDlgClose: "收好", letterDlgDelete: "删掉这封",
+    sentTag: "寄出", replyTag: "回信", listTitle: "◆ 往来信件"
+  };
+  var LETTER_I18N = {
+    zelda: {
+      tabLetter: "✉ 驿站", inboxTitle: "◆ 驿站信箱", writeTitle: "◆ 写一封信",
+      writeDesc: "把想说的话交给驿站的信使。明早路上会有回音，第一次打开手帐时拆开。",
+      letterPh: "写给旅途中遇见的某个人……", sealHint: "驿站送来一封回信",
+      howTitle: "◆ 回信从哪来", listTitle: "◆ 往来信件"
+    },
+    wes: {
+      tabLetter: "✉ 电报局", inboxTitle: "◆ 电报局信箱", writeTitle: "◆ 拟一封电报",
+      writeDesc: "致某位先生／女士。回函将于次日清晨送达，第一次打开手帐时拆阅。",
+      letterPh: "亲爱的……", sealHint: "有一封回函待拆",
+      howTitle: "◆ 回函抵达方式", listTitle: "◆ 往来函件"
+    },
+    madmen: {
+      tabLetter: "✉ 收文筐", inboxTitle: "◆ 收文筐", writeTitle: "◆ 起草一封信",
+      writeDesc: "把今天的事写下来发出去。第二天上班第一件事，就是拆开回信。",
+      letterPh: "写下今天想交代的事……", sealHint: "收文筐里有一封回信",
+      howTitle: "◆ 回信流程", listTitle: "◆ 往来公文"
+    },
+    lost: {
+      tabLetter: "✉ 未寄出的信", inboxTitle: "◆ 信箱", writeTitle: "◆ 写一封信",
+      writeDesc: "写给一个不确定的谁。第二天醒来，也许会有一句话在等你。",
+      letterPh: "在异乡的夜里，想说点什么……", sealHint: "有人在夜里回了信",
+      howTitle: "◆ 回信从哪来", listTitle: "◆ 往来信件"
+    }
+  };
+  function LT(k) {
+    var d = LETTER_I18N[getThemePref()] || {};
+    if (d[k] !== undefined) return d[k];
+    return LETTER_BASE[k] !== undefined ? LETTER_BASE[k] : k;
+  }
+
   function applyI18n() {
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       el.textContent = T(el.dataset.i18n);
     });
     document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
       el.placeholder = T(el.dataset.i18nPh);
+    });
+    document.querySelectorAll("[data-li18n]").forEach(function (el) {
+      el.textContent = LT(el.dataset.li18n);
+    });
+    document.querySelectorAll("[data-li18n-ph]").forEach(function (el) {
+      el.placeholder = LT(el.dataset.li18nPh);
     });
     document.title = T("title") + " · 个人计划助手";
   }
@@ -951,7 +1208,8 @@
           progress: s.progress || [],
           expenses: s.expenses || [],
           ideas: s.ideas || [],
-          diet: s.diet || []
+          diet: s.diet || [],
+          letters: s.letters || []
         };
       }
       /* 兼容迁移 v1 数据 */
@@ -968,11 +1226,12 @@
           progress: o.progress || [],
           expenses: o.expenses || [],
           ideas: [],
-          diet: []
+          diet: [],
+          letters: []
         };
       }
     } catch (e) { /* 损坏则重置 */ }
-    return { tasks: [], progress: [], expenses: [], ideas: [], diet: [] };
+    return { tasks: [], progress: [], expenses: [], ideas: [], diet: [], letters: [] };
   }
   function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
   function fmtDate(d) {
@@ -1029,11 +1288,12 @@
       tabs.forEach(function (b) { b.classList.remove("active"); });
       btn.classList.add("active");
       ui.tab = btn.dataset.tab;
-      ["todo", "progress", "inspire", "money", "diet", "stats", "settings"].forEach(function (t) {
+      ["todo", "progress", "inspire", "money", "diet", "stats", "letters", "settings"].forEach(function (t) {
         $("tab-" + t).style.display = t === ui.tab ? "" : "none";
       });
       if (ui.tab === "stats") renderStats();
       if (ui.tab === "inspire") renderIdeaLinkSelect();
+      if (ui.tab === "letters") renderLetters();
     });
   });
 
@@ -1167,19 +1427,223 @@
   });
   $("dlgCancel").addEventListener("click", function () { $("taskDlg").close(); });
 
+  /* ---------- 语音 & 图片（记录 / 灵感共用） ---------- */
+  var MAX_SECONDS = 60, MAX_IMGS = 4, MAX_SIDE = 1280;
+  var imgCache = {};
+
+  function pickAudioType() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+    var cands = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    for (var i = 0; i < cands.length; i++) { if (MediaRecorder.isTypeSupported(cands[i])) return cands[i]; }
+    return "";
+  }
+  function startSTT(kit) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { kit.stt = null; return false; }
+    try {
+      var r = new SR();
+      r.lang = "zh-CN"; r.continuous = true; r.interimResults = true;
+      r.onresult = function (e) {
+        var fin = "", tmp = "";
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) fin += e.results[i][0].transcript;
+          else tmp += e.results[i][0].transcript;
+        }
+        if (fin) kit.sttFinal += fin;
+        var live = (kit.sttFinal + tmp);
+        $(kit.sttStatus).textContent = live ? "→ " + live.slice(-36) : T("voiceRec");
+      };
+      r.onerror = function () {};
+      r.start();
+      kit.stt = r;
+      return true;
+    } catch (e) { kit.stt = null; return false; }
+  }
+  function fmtDur(s) { var m = Math.floor(s / 60); return m + ":" + ("0" + (s % 60)).slice(-2); }
+
+  function makeKit(cfg) {
+    var k = {
+      audio: null, audioDur: 0, images: [], rec: null, chunks: [], timer: null, t0: 0,
+      stt: null, sttFinal: "", sttWorked: false,
+      recBtn: cfg.recBtn, imgBtn: cfg.imgBtn, file: cfg.file, box: cfg.box, sttStatus: cfg.sttStatus, ta: cfg.ta
+    };
+    $(k.recBtn).addEventListener("click", function () { toggleRec(k); });
+    $(k.imgBtn).addEventListener("click", function () { $(k.file).click(); });
+    $(k.file).addEventListener("change", function () { addFiles(k, this.files); this.value = ""; });
+    return k;
+  }
+
+  function setRecUI(k, on) {
+    var b = $(k.recBtn);
+    b.classList.toggle("rec-on", on);
+    b.innerHTML = on ? T("voiceStop") : T("voiceBtn");
+    if (!on) { $(k.sttStatus).textContent = ""; }
+  }
+
+  function toggleRec(k) {
+    if (k.rec) { try { k.rec.stop(); } catch (e) {} return; }
+    if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { alert(T("voiceFail")); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var type = pickAudioType(), r;
+      var opts = type ? { mimeType: type, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 };
+      try { r = new MediaRecorder(stream, opts); } catch (e) { r = new MediaRecorder(stream); }
+      k.chunks = []; k.sttFinal = ""; k.sttWorked = false;
+      r.ondataavailable = function (e) { if (e.data && e.data.size) k.chunks.push(e.data); };
+      r.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        clearInterval(k.timer); k.timer = null; k.rec = null;
+        setRecUI(k, false);
+        k.audioDur = Math.round((Date.now() - k.t0) / 1000);
+        var mime = k.chunks.length && k.chunks[0].type ? k.chunks[0].type : (type || "audio/webm");
+        var blob = new Blob(k.chunks, { type: mime });
+        if (blob.size) {
+          var fr = new FileReader();
+          fr.onload = function () { k.audio = fr.result; renderPending(k); };
+          fr.readAsDataURL(blob);
+        }
+        if (k.stt) { try { k.stt.stop(); } catch (e) {} k.stt = null; }
+        if (k.sttFinal) {
+          var ta = $(k.ta);
+          ta.value = ta.value.trim() ? ta.value.replace(/\s+$/, "") + " " + k.sttFinal : k.sttFinal;
+        } else if (!k.sttWorked) {
+          $(k.sttStatus).textContent = startSTTSupported() ? T("sttFail") : T("sttNo");
+        }
+        renderPending(k);
+      };
+      r.start(); k.rec = r; k.t0 = Date.now();
+      k.timer = setInterval(function () {
+        var s = Math.round((Date.now() - k.t0) / 1000);
+        $(k.recBtn).innerHTML = T("voiceStop") + " " + fmtDur(s);
+        if (s >= MAX_SECONDS) { try { k.rec.stop(); } catch (e) {} }
+      }, 250);
+      setRecUI(k, true);
+      k.sttWorked = startSTT(k);
+      if (!k.stt) $(k.sttStatus).textContent = T("sttNo");
+    }).catch(function () { alert(T("voicePerm")); });
+  }
+  function startSTTSupported() {
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+
+  function compressImage(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var w = img.width, h = img.height;
+        if (w > MAX_SIDE || h > MAX_SIDE) { var r = Math.min(MAX_SIDE / w, MAX_SIDE / h); w = Math.round(w * r); h = Math.round(h * r); }
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        cb(c.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = function () { cb(null); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  function addFiles(k, files) {
+    var room = MAX_IMGS - k.images.length;
+    var arr = Array.prototype.slice.call(files, 0, Math.max(0, room));
+    if (files.length > room && room === 0) alert(T("imgMax"));
+    else if (files.length > room) alert(T("imgMax"));
+    arr.forEach(function (f) {
+      compressImage(f, function (data) {
+        if (!data) { alert(T("imgFail")); return; }
+        k.images.push(data);
+        renderPending(k);
+      });
+    });
+  }
+  function renderPending(k) {
+    var box = $(k.box), parts = [];
+    if (k.audio) {
+      parts.push('<div class="media-audio"><audio controls preload="metadata" src="' + k.audio + '"></audio>' +
+        '<span class="chip-x" data-rm-audio="' + k.recBtn + '">✕</span></div>');
+    }
+    if (k.images.length) {
+      parts.push('<div class="thumbs">' + k.images.map(function (src, i) {
+        var key = "pend_" + k.box + "_" + i;
+        imgCache[key] = src;
+        return '<div style="position:relative"><img class="thumb" data-key="' + key + '" src="' + src + '" alt="">' +
+          '<span class="chip-x" data-rm-img="' + k.box + '" data-rm-idx="' + i + '" style="position:absolute;top:-6px;right:-6px;background:var(--card-bg,#fff);border-radius:50%">✕</span></div>';
+      }).join("") + "</div>");
+    }
+    box.innerHTML = parts.join("");
+    box.style.display = parts.length ? "" : "none";
+  }
+  function resetKit(k) {
+    k.audio = null; k.audioDur = 0; k.images = []; k.sttFinal = "";
+    renderPending(k);
+    $(k.sttStatus).textContent = "";
+  }
+
+  // 待保存区：删除录音 / 删除单张图 / 点图放大
+  function bindMediaBox(boxId, k) {
+    $(boxId).addEventListener("click", function (e) {
+      var t = e.target;
+      if (t.dataset && t.dataset.rmAudio) { k.audio = null; k.audioDur = 0; renderPending(k); }
+      else if (t.dataset && t.dataset.rmImg === boxId) { k.images.splice(+t.dataset.rmIdx, 1); renderPending(k); }
+      else if (t.classList && t.classList.contains("thumb")) { openImg(t.dataset.key); }
+    });
+  }
+  function openImg(key) {
+    var src = imgCache[key];
+    if (!src) return;
+    $("imgDlgImg").src = src;
+    $("imgDlg").showModal();
+  }
+  $("imgDlgClose").addEventListener("click", function () { $("imgDlg").close(); });
+
+  // 条目内媒体渲染（历史记录）
+  function entryMedia(item, prefix) {
+    var h = "";
+    if (item.audio) h += '<audio controls preload="none" src="' + item.audio + '"></audio>';
+    if (item.images && item.images.length) {
+      h += '<div class="thumbs">' + item.images.map(function (src, i) {
+        var key = prefix + item.id + "_" + i;
+        imgCache[key] = src;
+        return '<img class="thumb" data-key="' + key + '" src="' + src + '" alt="">';
+      }).join("") + "</div>";
+    }
+    return h;
+  }
+  function bindEntryMedia(listId) {
+    $(listId).addEventListener("click", function (e) {
+      if (e.target.classList && e.target.classList.contains("thumb")) openImg(e.target.dataset.key);
+    });
+  }
+  // 存储空间兜底：空间不足时保文字、舍媒体
+  function safeSave(item, renderFn) {
+    try { save(); renderFn(); }
+    catch (e) {
+      item.audio = null; item.audDur = 0; item.images = [];
+      try { save(); } catch (e2) {}
+      renderFn();
+      alert(T("quotaFull"));
+    }
+  }
+
+  var K1 = makeKit({ recBtn: "recBtnP", imgBtn: "imgBtnP", file: "fileP", box: "mediaP", sttStatus: "sttStatusP", ta: "progressInput" });
+  var K2 = makeKit({ recBtn: "recBtnI", imgBtn: "imgBtnI", file: "fileI", box: "mediaI", sttStatus: "sttStatusI", ta: "ideaInput" });
+  bindMediaBox("mediaP", K1);
+  bindMediaBox("mediaI", K2);
+
   /* ---------- 记录（进展） ---------- */
   $("progressDate").value = today;
   $("progressDate").addEventListener("change", function () { ui.progressDate = this.value || today; });
 
   $("addProgressBtn").addEventListener("click", function () {
     var text = $("progressInput").value.trim();
-    if (!text) return;
-    state.progress.push({
+    if (!text && !K1.audio && !K1.images.length) return;
+    var item = {
       id: Date.now() + "", date: ui.progressDate, text: text,
-      time: new Date().toLocaleTimeString("zh-CN", { hour12: false })
-    });
+      time: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+      audio: K1.audio, audDur: K1.audioDur, images: K1.images
+    };
+    state.progress.push(item);
     $("progressInput").value = "";
-    save(); renderProgress();
+    resetKit(K1);
+    safeSave(item, renderProgress);
   });
 
   function renderProgress() {
@@ -1191,7 +1655,7 @@
     $("progressList").innerHTML = list.map(function (p) {
       return '<div class="entry"><div class="time">' + esc(p.date) + " " + esc(p.time) +
         ' <span class="del" data-del="' + p.id + '" style="float:right">✕</span><span class="del" data-edit="' + p.id + '" style="float:right;opacity:.55;margin-right:2px">✎</span></div>' +
-        '<div class="text">' + esc(p.text) + "</div></div>";
+        '<div class="text">' + esc(p.text) + "</div>" + entryMedia(p, "p_") + "</div>";
     }).join("");
   }
   $("progressList").addEventListener("click", function (e) {
@@ -1202,6 +1666,7 @@
       save(); renderProgress();
     });
   });
+  bindEntryMedia("progressList");
 
   /* ---------- 灵感 ---------- */
   function renderIdeaLinkSelect() {
@@ -1215,17 +1680,20 @@
 
   $("addIdeaBtn").addEventListener("click", function () {
     var text = $("ideaInput").value.trim();
-    if (!text) { alert(T("ideaNeed")); return; }
+    if (!text && !K2.audio && !K2.images.length) { alert(T("ideaNeed")); return; }
     state.ideas.push({
       id: Date.now() + "" + Math.floor(Math.random() * 1e4),
       text: text,
       taskId: $("ideaLink").value || null,
       date: today,
-      time: new Date().toLocaleTimeString("zh-CN", { hour12: false })
+      time: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+      audio: K2.audio, audDur: K2.audioDur, images: K2.images
     });
     $("ideaInput").value = "";
     $("ideaLink").value = "";
-    save(); renderIdeas();
+    resetKit(K2);
+    var last = state.ideas[state.ideas.length - 1];
+    safeSave(last, renderIdeas);
   });
 
   function findTask(id) {
@@ -1248,7 +1716,7 @@
         : '<span class="link-chip" style="color:var(--gold);border-color:color-mix(in srgb, var(--gold) 40%, transparent);background:color-mix(in srgb, var(--gold) 8%, transparent)">' + T("ideaStandalone") + "</span>";
       return '<div class="entry idea"><div class="time">' + esc(i.date) + " " + esc(i.time) +
         chip + ' <span class="del" data-del="' + i.id + '" style="float:right">✕</span><span class="del" data-edit="' + i.id + '" style="float:right;opacity:.55;margin-right:2px">✎</span></div>' +
-        '<div class="text">' + esc(i.text) + "</div></div>";
+        '<div class="text">' + esc(i.text) + "</div>" + entryMedia(i, "i_") + "</div>";
     }).join("");
   }
   $("ideaList").addEventListener("click", function (e) {
@@ -1259,6 +1727,7 @@
       save(); renderIdeas();
     });
   });
+  bindEntryMedia("ideaList");
 
   /* ---------- 记账 ---------- */
   $("expenseDate").value = today;
@@ -1713,6 +2182,409 @@
     $("sumBody").innerHTML = h;
   }
 
+  /* ══════════ 来信 · 与远处的人通信 ══════════ */
+  var PENPALS = [
+    { id: "random", label: "🎲 交给偶然" },
+    { id: "friend", label: "老朋友" },
+    { id: "counselor", label: "咨询师" },
+    { id: "artist", label: "艺术家" },
+    { id: "intellectual", label: "知识分子" },
+    { id: "poet", label: "诗人" },
+    { id: "mage", label: "魔法师" },
+    { id: "philosopher", label: "哲学家" },
+    { id: "doctor", label: "医生" },
+    { id: "adventurer", label: "冒险家" },
+    { id: "lifer", label: "生活家" },
+    { id: "scientist", label: "科学家" },
+    { id: "stranger", label: "一位陌生人" }
+  ];
+  var LETTER_LAST_KEY = "personal-planner-lastopen";
+  var LU = { persona: "random", attach: null, attachDate: "", stt: null, sttFinal: "", dir: null };
+
+  function penpalLabel(id) {
+    for (var i = 0; i < PENPALS.length; i++) if (PENPALS[i].id === id) return PENPALS[i].label;
+    return id || "一位陌生人";
+  }
+  function pickPersona() {
+    if (LU.persona !== "random") return LU.persona;
+    var pool = PENPALS.slice(1);
+    return pool[Math.floor(Math.random() * pool.length)].id;
+  }
+  function letterId() { return Date.now() + "" + Math.floor(Math.random() * 1e5); }
+
+  /* 把某一天的全部录入汇成一段纯文本 */
+  function collectDayText(d) {
+    var L = ["【今日记录 " + d + "】"];
+    var ts = state.tasks.filter(function (t) { return t.date === d; });
+    if (ts.length) L.push("· 试炼：" + ts.map(function (t) {
+      var ex = [];
+      if (t.progress) ex.push("进展:" + t.progress);
+      if (t.difficulty) ex.push("难点:" + t.difficulty);
+      if (t.note) ex.push("备注:" + t.note);
+      return t.name + (t.done ? "［完成］" : (t.deferred ? "［顺延］" : "［未完成］")) + (ex.length ? "（" + ex.join("；") + "）" : "");
+    }).join("；"));
+    var pg = state.progress.filter(function (p) { return p.date === d; });
+    var pgTxt = pg.map(function (p) { return p.text; }).filter(Boolean).join(" / ");
+    if (pgTxt) L.push("· 记录：" + pgTxt);
+    var ia = state.ideas.filter(function (i) { return i.date === d; });
+    var iaTxt = ia.map(function (i) { return i.text; }).filter(Boolean).join(" / ");
+    if (iaTxt) L.push("· 灵感：" + iaTxt);
+    var ex = state.expenses.filter(function (x) { return x.date === d; });
+    if (ex.length) L.push("· 卢比：" + ex.map(function (x) {
+      var c = catMap[x.cat] ? catMap[x.cat].name : "其他";
+      return (x.type === "income" ? "收入" : "支出") + fmtMoney(x.amount) +
+        (x.type === "income" ? "" : " " + c) + (x.note ? "（" + x.note + "）" : "");
+    }).join("、"));
+    var dt = state.diet.filter(function (x) { return x.date === d; });
+    if (dt.length) L.push("· 料理：" + dt.map(function (x) { return x.meal + " " + x.text; }).join("、"));
+    return L.length > 1 ? L.join("\n") : "";
+  }
+
+  /* 身份选择 */
+  function renderPenpalChips() {
+    $("penpalChips").innerHTML = PENPALS.map(function (p) {
+      return '<button data-penpal="' + p.id + '" class="' + (p.id === LU.persona ? "on" : "") + '">' + p.label + "</button>";
+    }).join("");
+  }
+  $("penpalChips").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-penpal]");
+    if (!b) return;
+    LU.persona = b.dataset.penpal;
+    renderPenpalChips();
+  });
+
+  /* 语音转文字（浏览器原生；不支持时仍可打字） */
+  function toggleLetterSTT() {
+    if (LU.stt) { try { LU.stt.stop(); } catch (e) {} return; }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { $("letterSttStatus").textContent = LT("voiceNo"); return; }
+    try {
+      var r = new SR();
+      r.lang = "zh-CN"; r.continuous = true; r.interimResults = true;
+      LU.sttFinal = "";
+      r.onresult = function (e) {
+        var fin = "", tmp = "";
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) fin += e.results[i][0].transcript;
+          else tmp += e.results[i][0].transcript;
+        }
+        if (fin) LU.sttFinal += fin;
+        var live = LU.sttFinal + tmp;
+        $("letterSttStatus").textContent = live ? "→ " + live.slice(-30) : LT("voiceRec");
+      };
+      r.onerror = function () { $("letterSttStatus").textContent = LT("voiceNo"); };
+      r.onend = function () {
+        if (LU.sttFinal) {
+          var ta = $("letterInput");
+          ta.value = ta.value.trim() ? ta.value.replace(/\s+$/, "") + " " + LU.sttFinal : LU.sttFinal;
+        }
+        LU.stt = null;
+        $("letterVoiceBtn").classList.remove("rec-on");
+        $("letterVoiceBtn").textContent = LT("voiceBtn");
+        $("letterSttStatus").textContent = "";
+      };
+      r.start(); LU.stt = r;
+      $("letterVoiceBtn").classList.add("rec-on");
+      $("letterVoiceBtn").textContent = LT("voiceStop");
+    } catch (e) { $("letterSttStatus").textContent = LT("voiceNo"); }
+  }
+
+  /* 附上今日全部记录 */
+  function toggleAttachToday() {
+    if (LU.attach) {
+      LU.attach = null; LU.attachDate = "";
+      $("letterAttach").style.display = "none";
+      $("letterTodayBtn").textContent = LT("attachToday");
+      return;
+    }
+    var txt = collectDayText(today);
+    if (!txt) { $("letterSttStatus").textContent = LT("todayEmpty"); return; }
+    LU.attach = txt; LU.attachDate = today;
+    $("letterAttach").textContent = txt;
+    $("letterAttach").style.display = "";
+    $("letterTodayBtn").textContent = LT("attachOff");
+    $("letterSttStatus").textContent = "";
+  }
+  function buildLetterText() {
+    var body = $("letterInput").value.trim();
+    return body + (LU.attach ? (body ? "\n\n" : "") + LU.attach : "");
+  }
+  function letterPrompt(l) {
+    return "【身份】" + penpalLabel(l.persona) + "\n" +
+      "【任务】给写信人回一封短信。不必长、不必工整、不必是诗，什么形式、什么语气都可以。" +
+      "只回应信里真实出现的内容，不要说教、不要套话、不要编造没发生过的事，不要解释你是 AI。\n\n" +
+      "【来信 · " + l.date + "】\n" + l.text + "\n\n【回信】";
+  }
+
+  /* ---------- 发件箱：FileSystem Access（可选，失败自动降级） ---------- */
+  function idbOpen() {
+    return new Promise(function (res, rej) {
+      try {
+        var q = indexedDB.open("planner-letterbox", 1);
+        q.onupgradeneeded = function () { q.result.createObjectStore("kv"); };
+        q.onsuccess = function () { res(q.result); };
+        q.onerror = function () { rej(q.error); };
+      } catch (e) { rej(e); }
+    });
+  }
+  function idbGet(k) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res) {
+        var t = db.transaction("kv", "readonly").objectStore("kv").get(k);
+        t.onsuccess = function () { res(t.result); };
+        t.onerror = function () { res(null); };
+      });
+    });
+  }
+  function idbSet(k, v) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res) {
+        var t = db.transaction("kv", "readwrite").objectStore("kv").put(v, k);
+        t.onsuccess = function () { res(true); };
+        t.onerror = function () { res(false); };
+      });
+    });
+  }
+  function getLetterDir() {
+    if (LU.dir) return Promise.resolve(LU.dir);
+    if (window.showDirectoryPicker) {
+      return window.showDirectoryPicker({ mode: "readwrite" }).then(function (d) {
+        LU.dir = d; idbSet("dir", d).catch(function () {}); return d;
+      }).catch(function () { return null; });
+    }
+    return idbGet("dir").catch(function () { return null; }).then(function (h) {
+      if (h) LU.dir = h;
+      return h || null;
+    });
+  }
+  function letterOutName(l) { return "letter_" + l.date + "_" + l.id + ".json"; }
+  function writeOutbox(l) {
+    return getLetterDir().then(function (dir) {
+      if (!dir) return false;
+      return dir.getDirectoryHandle("letters", { create: true })
+        .then(function (ld) { return ld.getDirectoryHandle("outbox", { create: true }); })
+        .then(function (od) { return od.getFileHandle(letterOutName(l), { create: true }); })
+        .then(function (fh) { return fh.createWritable(); })
+        .then(function (w) {
+          return w.write(JSON.stringify(l, null, 2)).then(function () { return w.close(); });
+        })
+        .then(function () { return true; });
+    }).catch(function () { return false; });
+  }
+  function downloadLetter(l) {
+    var blob = new Blob([JSON.stringify(l, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = letterOutName(l);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function copyText(s, ok, fail) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(s).then(ok).catch(function () { legacyCopy(s, ok, fail); });
+    } else legacyCopy(s, ok, fail);
+  }
+  function legacyCopy(s, ok, fail) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = s; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var good = document.execCommand("copy");
+      document.body.removeChild(ta);
+      good ? ok() : fail();
+    } catch (e) { fail(); }
+  }
+
+  /* ---------- 收信 ---------- */
+  function ingestExternal(arr) {
+    if (!Array.isArray(arr)) return 0;
+    var known = {};
+    state.letters.forEach(function (l) { if (l.rid) known[l.rid] = 1; });
+    var n = 0;
+    arr.forEach(function (r) {
+      if (!r || !r.text) return;
+      var rid = r.id || ("ext_" + (r.date || "") + "_" + String(r.text).slice(0, 16));
+      if (known[rid]) return;
+      state.letters.push({
+        id: letterId(), rid: rid, type: "reply",
+        date: r.deliverDate || r.date || today,
+        persona: r.persona || "stranger",
+        text: String(r.text), unread: true
+      });
+      known[rid] = 1; n++;
+    });
+    if (n) save();
+    return n;
+  }
+  function loadExternalReplies(done) {
+    /* 本地 file:// 用 letters/inbox.js；部署到 GitHub Pages 时可用仓库根目录的 inbox.js。
+       线上加时间戳，避免浏览器 / CDN 缓存导致第二天读不到新回信。 */
+    var sources = ["letters/inbox.js", "inbox.js"];
+    var bust = location.protocol === "file:" ? "" : "?t=" + Date.now();
+    var tried = 0;
+    function next() {
+      if (tried >= sources.length) { if (done) done(0); return; }
+      var src = sources[tried++];
+      var s = document.createElement("script");
+      s.src = src + bust;
+      s.onload = function () {
+        var n = ingestExternal(window.__PENPAL_LETTERS__ || []);
+        window.__PENPAL_LETTERS__ = [];
+        renderLetters();
+        if (done) done(n);
+        if (s.parentNode) s.parentNode.removeChild(s);
+      };
+      s.onerror = function () {
+        if (s.parentNode) s.parentNode.removeChild(s);
+        next();
+      };
+      document.head.appendChild(s);
+    }
+    next();
+  }
+  function maybeAutoOpen() {
+    var last = "";
+    try { last = localStorage.getItem(LETTER_LAST_KEY) || ""; } catch (e) {}
+    var first = last !== today;
+    try { localStorage.setItem(LETTER_LAST_KEY, today); } catch (e) {}
+    if (!first) return;
+    var unread = state.letters.filter(function (l) { return l.type === "reply" && l.unread; });
+    if (unread.length) openLetter(unread[unread.length - 1].id);
+  }
+
+  /* ---------- 信箱界面 ---------- */
+  function renderLetters() {
+    if (!state.letters) state.letters = [];
+    $("letterVoiceBtn").textContent = LU.stt ? LT("voiceStop") : LT("voiceBtn");
+    $("letterTodayBtn").textContent = LU.attach ? LT("attachOff") : LT("attachToday");
+    var unread = state.letters.filter(function (l) { return l.type === "reply" && l.unread; });
+    $("letterUnread").textContent = unread.length ? unread.length + " " + LT("unreadUnit") : "";
+    var ltBtn = document.querySelector('nav.tabs button[data-tab="letters"]');
+    if (ltBtn) ltBtn.classList.toggle("has-unread", unread.length > 0);
+    if (unread.length) {
+      $("letterBannerTxt").textContent = LT("sealHint") + "（" + unread.length + "）";
+      $("letterBanner").style.display = "flex";
+    } else $("letterBanner").style.display = "none";
+    if (unread.length) {
+      var u = unread[unread.length - 1];
+      $("letterUnreadBox").innerHTML =
+        '<div class="letter-seal" id="sealBtn"><span class="env">✉</span>' +
+        '<span class="txt">' + LT("sealHint") + "<small>" + esc(u.date) + " · " + esc(penpalLabel(u.persona)) + "</small></span>" +
+        '<span class="dot"></span></div>';
+      $("sealBtn").addEventListener("click", function () { openLetter(u.id); });
+    } else $("letterUnreadBox").innerHTML = "";
+    var list = state.letters.slice().sort(function (a, b) {
+      return String(b.date + b.id).localeCompare(String(a.date + a.id));
+    });
+    $("letterList").innerHTML = list.length ? list.map(function (l) {
+      return '<div class="letter-item" data-lid="' + l.id + '">' +
+        '<div class="lt-title"><span><span class="lt-tag">' +
+        (l.type === "reply" ? "✉ " + LT("replyTag") : "↗ " + LT("sentTag")) + "</span> " +
+        esc(penpalLabel(l.persona)) + (l.unread ? " ●" : "") + "</span>" +
+        '<span class="lt-date">' + esc(l.date) + "</span></div>" +
+        '<div class="lt-preview">' + esc(String(l.text || "").replace(/\n/g, " ").slice(0, 64)) + "</div></div>";
+    }).join("") : '<div class="empty">' + LT("inboxEmpty") + "</div>";
+  }
+  function openLetter(id) {
+    var l = null;
+    state.letters.forEach(function (x) { if (x.id === id) l = x; });
+    if (!l) return;
+    if (l.unread) { l.unread = false; save(); }
+    $("letterDlgTitle").textContent = (l.type === "reply" ? "✉ " : "↗ ") + penpalLabel(l.persona);
+    $("letterDlgMeta").textContent = l.date + " · " + (l.type === "reply" ? LT("replyTag") : LT("sentTag"));
+    $("letterDlgBody").innerHTML = esc(l.text) +
+      '<span class="lp-sign">— ' + esc(penpalLabel(l.persona)) + " · " + esc(l.date) + "</span>";
+    $("letterDlg").dataset.lid = id;
+    $("letterDlg").showModal();
+    renderLetters();
+  }
+
+  /* ---------- 事件 ---------- */
+  $("letterVoiceBtn").addEventListener("click", toggleLetterSTT);
+  $("letterTodayBtn").addEventListener("click", toggleAttachToday);
+  $("letterSendBtn").addEventListener("click", function () {
+    var text = buildLetterText();
+    if (!text) { $("letterSendStatus").textContent = LT("sendNeed"); return; }
+    var l = {
+      id: letterId(), type: "sent", date: today,
+      persona: pickPersona(), personaFixed: LU.persona !== "random",
+      attachToday: !!LU.attach, text: text
+    };
+    state.letters.push(l);
+    save();
+    $("letterInput").value = "";
+    LU.attach = null; LU.attachDate = "";
+    $("letterAttach").style.display = "none";
+    $("letterAttach").textContent = "";
+    renderLetters();
+    writeOutbox(l).then(function (ok) {
+      var st = $("letterSendStatus");
+      if (ok) { st.textContent = LT("sendOk"); st.className = "letter-note ok"; }
+      else { downloadLetter(l); st.textContent = LT("sendFallback"); st.className = "letter-note"; }
+    });
+  });
+  $("letterCopyBtn").addEventListener("click", function () {
+    var text = buildLetterText();
+    if (!text) { $("letterSendStatus").textContent = LT("sendNeed"); return; }
+    copyText(letterPrompt({ date: today, persona: pickPersona(), text: text }), function () {
+      $("letterSendStatus").textContent = LT("copied");
+      $("letterSendStatus").className = "letter-note ok";
+    }, function () { $("letterSendStatus").textContent = LT("copyFail"); });
+  });
+  $("letterFolderBtn").addEventListener("click", function () {
+    if (!window.showDirectoryPicker) { $("letterFolderStatus").textContent = LT("folderNo"); return; }
+    getLetterDir().then(function (d) {
+      $("letterFolderStatus").textContent = d ? LT("folderOk") : LT("folderFail");
+    });
+  });
+  $("letterCheckBtn").addEventListener("click", function () {
+    loadExternalReplies(function (n) {
+      $("letterFolderStatus").textContent = n ? LT("checkedNew") + n : LT("checkedNone");
+      renderLetters();
+    });
+  });
+  $("letterPasteBtn").addEventListener("click", function () {
+    $("replyPersona").value = ""; $("replyText").value = "";
+    $("replyDlg").showModal();
+  });
+  $("replyCancel").addEventListener("click", function () { $("replyDlg").close(); });
+  $("replySave").addEventListener("click", function () {
+    var text = $("replyText").value.trim();
+    if (!text) { alert(LT("replyNeed")); return; }
+    state.letters.push({
+      id: letterId(), type: "reply", date: today,
+      persona: $("replyPersona").value.trim() || "stranger",
+      text: text, unread: false
+    });
+    save();
+    $("replyDlg").close();
+    renderLetters();
+  });
+  $("letterDlgClose").addEventListener("click", function () { $("letterDlg").close(); });
+  $("letterDlgDelete").addEventListener("click", function () {
+    var id = $("letterDlg").dataset.lid;
+    state.letters = state.letters.filter(function (l) { return l.id !== id; });
+    save(); $("letterDlg").close(); renderLetters();
+  });
+  $("letterBanner").addEventListener("click", function () {
+    var b = document.querySelector('nav.tabs button[data-tab="letters"]');
+    if (b) b.click();
+    var us = state.letters.filter(function (l) { return l.type === "reply" && l.unread; });
+    if (us.length) openLetter(us[us.length - 1].id);
+  });
+  $("letterList").addEventListener("click", function (e) {
+    var el = e.target.closest("[data-lid]");
+    if (el) openLetter(el.dataset.lid);
+  });
+
+  function initLetters() {
+    renderPenpalChips();
+    renderLetters();
+    idbGet("dir").catch(function () { return null; }).then(function (h) { if (h) LU.dir = h; });
+    loadExternalReplies(function () { maybeAutoOpen(); renderLetters(); });
+  }
+  /* ══════════ 来信模块结束 ══════════ */
+
   /* ---------- 存档 ---------- */
   $("exportBtn").addEventListener("click", function () {
     var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -1737,7 +2609,8 @@
             progress: data.progress || [],
             expenses: data.expenses || [],
             ideas: data.ideas || [],
-            diet: data.diet || []
+            diet: data.diet || [],
+            letters: data.letters || []
           };
           save(); renderAll();
         });
@@ -1749,7 +2622,7 @@
   $("clearBtn").addEventListener("click", function () {
     confirmBox(T("confirmClear"), function () {
       state = {
-        tasks: [], progress: [], expenses: [], ideas: [], diet: []
+        tasks: [], progress: [], expenses: [], ideas: [], diet: [], letters: []
       };
       save(); renderAll();
     });
@@ -1781,12 +2654,14 @@
     renderExpenseDay();
     renderDietMealChips();
     renderDiet();
+    renderLetters();
     if (ui.tab === "stats") renderStats();
   }
 
   applyI18n();
   renderThemeChips();
   renderAll();
+  initLetters();
 
   /* 跨零点自动更新：0 点一过，总结自动切到「昨日」，全站日期同步 */
   var lastDay = today;
@@ -1801,7 +2676,10 @@
     $("dietDate").value = nd;
     sumDate = addDays(-1);
     $("sumDate").value = sumDate;
+    LU.attach = null; LU.attachDate = "";
+    $("letterAttach").style.display = "none";
     renderAll();
+    loadExternalReplies(function () { maybeAutoOpen(); renderLetters(); });
     if (ui.tab === "stats") renderSum();
   }, 30000);
 })();
