@@ -814,17 +814,18 @@
     <div class="card">
       <h2 data-li18n="howTitle">◆ 回信是怎么来的</h2>
       <p class="letter-sub" data-li18n="howDesc"></p>
-      <div class="letter-note" style="margin-bottom:6px">☁ 云端信箱（推荐）：填一次，手机和电脑都能直接寄信，不必授权文件夹或搬文件。</div>
-      <label style="display:block;font-size:12px;color:var(--muted);margin:8px 0 4px" for="cloudUrl">Worker 地址</label>
+      <div class="letter-note" style="margin-bottom:6px">☁ 云端信箱（已内置）：手机、电脑打开就能直接寄信，不必填口令、不必授权文件夹。当下网络不通时信会留在本机，联网后重开页面会自动补投。</div>
+      <label style="display:block;font-size:12px;color:var(--muted);margin:8px 0 4px" for="cloudUrl">Worker 地址（一般不用改）</label>
       <input type="text" id="cloudUrl" placeholder="https://xxx.workers.dev" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box">
-      <label style="display:block;font-size:12px;color:var(--muted);margin:8px 0 4px" for="cloudKey">投递口令 DELIVER_KEY</label>
-      <input type="password" id="cloudKey" placeholder="Worker 的 Secrets 里设置的那串" autocomplete="off" style="width:100%;box-sizing:border-box">
+      <label style="display:block;font-size:12px;color:var(--muted);margin:8px 0 4px" for="cloudKey">投递口令（已内置，无需修改）</label>
+      <input type="text" id="cloudKey" readonly autocomplete="off" style="width:100%;box-sizing:border-box;opacity:.75">
       <div class="row" style="margin-top:8px">
-        <button class="btn ghost" id="cloudSaveBtn">保存云端信箱</button>
-        <button class="btn ghost" id="cloudTestBtn">测试连接</button>
+        <button class="btn ghost" id="cloudSaveBtn">保存地址</button>
+        <button class="btn ghost" id="cloudTestBtn">测试投递</button>
+        <button class="btn ghost" id="cloudRetryBtn">重试待寄</button>
       </div>
       <div class="letter-note" id="cloudStatus"></div>
-      <div class="letter-note" style="margin-top:8px;opacity:.8">这两项只存在当前浏览器本地，不写进公开仓库，也不随存档导出。每台设备各填一次。</div>
+      <div class="letter-note" style="margin-top:8px;opacity:.8">Worker 地址只存在当前浏览器本地；投递口令已写进这份页面，方便手机免配置使用。</div>
       <hr style="border:0;border-top:1px solid rgba(128,128,128,.25);margin:14px 0">
       <div class="row">
         <button class="btn ghost" id="letterFolderBtn" data-li18n="linkFolder">① 授权信箱文件夹</button>
@@ -2378,32 +2379,110 @@
   }
   /* ---------- 云端信箱（Cloudflare Worker） ---------- */
   var CLOUD_KEY = "personal-planner-cloudmail";
-  function cloudCfg() {
-    try {
-      var c = JSON.parse(localStorage.getItem(CLOUD_KEY) || "{}");
-      c.url = String(c.url || "").trim().replace(/\/+$/, "");
-      c.key = String(c.key || "").trim();
-      return c;
-    } catch (e) { return { url: "", key: "" }; }
+  var PENDING_KEY = "personal-planner-cloud-pending";
+  /* 云端信箱配置已内置：手机/电脑打开即用，不必再手填，
+     也避免把 READ_KEY 误填成 DELIVER_KEY 后 401 静默降级。 */
+  var CLOUD_BUILTIN_URL = "https://planner.pata30507266.workers.dev";
+  var CLOUD_BUILTIN_KEYS = ["728863efa27e4cd098975dc3e45a0ffc", "27e9322178fd4b68a1e5870ea819b185"];
+  function normalizeCloudUrl(u) {
+    var s = String(u || "").trim().replace(/\/+$/, "");
+    s = s.replace(/\/(ping|letter|letters|letters\/ack)\/?$/i, "");
+    return /^https:\/\//.test(s) ? s : CLOUD_BUILTIN_URL;
   }
-  function cloudReady() {
-    var c = cloudCfg();
-    return /^https:\/\//.test(c.url) && !!c.key;
+  function cloudCfg() {
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem(CLOUD_KEY) || "{}") || {}; } catch (e) {}
+    return { url: normalizeCloudUrl(c.url), key: String(c.key || "").trim() };
+  }
+  function cloudReady() { return /^https:\/\//.test(cloudCfg().url); }
+  function cloudKeys() {
+    var c = cloudCfg(), keys = [];
+    if (c.key && CLOUD_BUILTIN_KEYS.indexOf(c.key) < 0) keys.push(c.key);
+    CLOUD_BUILTIN_KEYS.forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+    return keys;
+  }
+  function pendingLoad() {
+    try { var a = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+  function pendingSave(a) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(a)); } catch (e) {} }
+  function cloudPost(url, key, payload, timeoutMs) {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 9000) : null;
+    return fetch(url + "/letter", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-deliver-key": key },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = {}; try { j = JSON.parse(t); } catch (e) {}
+        return { ok: !!r.ok, status: r.status, error: j.error || String(t).slice(0, 80) };
+      });
+    }).catch(function (e) {
+      return { ok: false, status: 0, error: (e && e.name === "AbortError") ? "timeout" : "network" };
+    }).then(function (res) { if (timer) clearTimeout(timer); return res; });
+  }
+  function cloudErrorText(res) {
+    if (!res) return "未知错误";
+    if (res.status === 0) return res.error === "timeout"
+      ? "请求超时，当前网络连不上 Worker（试试切 4G 或换个 WiFi）"
+      : "网络连不上 Worker（切 4G 或换 WiFi 后重开页面会自动补投）";
+    if (res.status === 401) return "投递口令不对：Worker 的 DELIVER_KEY 与页面不一致，或 Secret 改完没点 Deploy";
+    if (res.status === 500) return "Worker 的 KV 绑定 LETTERS 没生效";
+    if (res.status === 404) return "Worker 地址不对，或 Worker 里还是旧代码";
+    if (res.error === "empty letter") return "接口连通（诊断信为空，属正常）";
+    return "HTTP " + res.status + " " + (res.error || "");
   }
   function postCloud(l) {
-    if (!cloudReady()) return Promise.resolve(false);
-    var c = cloudCfg();
-    return fetch(c.url + "/letter", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-deliver-key": c.key },
-      body: JSON.stringify(l)
-    }).then(function (r) { return !!r.ok; }).catch(function () { return false; });
+    if (!cloudReady()) return Promise.resolve({ ok: false, reason: "云端信箱未配置" });
+    var url = cloudCfg().url, keys = cloudKeys(), i = 0, last = null;
+    function attempt() {
+      if (i >= keys.length) return Promise.resolve({ ok: false, reason: cloudErrorText(last) });
+      return cloudPost(url, keys[i++], l).then(function (res) {
+        if (res.ok) return { ok: true };
+        last = res;
+        if (res.status === 0 || res.status === 500 || res.status === 404) {
+          return { ok: false, reason: cloudErrorText(res) };
+        }
+        return attempt();
+      });
+    }
+    return attempt();
+  }
+  function queuePending(l) {
+    var a = pendingLoad();
+    if (a.some(function (x) { return x && x.id === l.id; })) return;
+    a.push(l); pendingSave(a);
+  }
+  function flushPending(done) {
+    var a = pendingLoad();
+    if (!a.length) { if (done) done(0, 0); return; }
+    var left = [], sent = 0, idx = 0;
+    function next() {
+      if (idx >= a.length) { pendingSave(left); if (done) done(sent, left.length); return; }
+      var one = a[idx++];
+      postCloud(one).then(function (r) {
+        if (r.ok) sent++; else left.push(one);
+        next();
+      });
+    }
+    next();
   }
   function initCloudUI() {
     var c = cloudCfg();
-    $("cloudUrl").value = c.url || "";
-    $("cloudKey").value = c.key || "";
-    $("cloudStatus").textContent = cloudReady() ? LT("cloudReadyHint") : LT("cloudEmptyHint");
+    $("cloudUrl").value = c.url;
+    $("cloudKey").value = CLOUD_BUILTIN_KEYS[0];
+    var n = pendingLoad().length;
+    $("cloudStatus").textContent = "云端信箱已内置，无需手填口令。" + (n ? " 有 " + n + " 封信待补投，正在自动重试…" : " 可直接寄信。");
+    $("cloudStatus").className = n ? "letter-note" : "letter-note ok";
+    flushPending(function (sent, left) {
+      if (!sent && !left) return;
+      $("cloudStatus").textContent = sent
+        ? "已自动补投 " + sent + " 封信" + (left ? "，还有 " + left + " 封待重试。" : "，全部寄达。")
+        : "还有 " + left + " 封信待补投，联网恢复后会自动重试。";
+      $("cloudStatus").className = sent ? "letter-note ok" : "letter-note";
+    });
   }
   function letterOutName(l) { return "letter_" + l.date + "_" + l.id + ".json"; }
   function writeOutbox(l) {
@@ -2566,14 +2645,21 @@
     $("letterAttach").textContent = "";
     renderLetters();
     var st = $("letterSendStatus");
-    postCloud(l).then(function (cloudOk) {
-      if (cloudOk) {
+    postCloud(l).then(function (res) {
+      if (res.ok) {
         st.textContent = LT("cloudOk"); st.className = "letter-note ok";
         return;
       }
+      queuePending(l);
       return writeOutbox(l).then(function (ok) {
-        if (ok) { st.textContent = LT("sendOk"); st.className = "letter-note ok"; }
-        else { downloadLetter(l); st.textContent = LT("sendFallback"); st.className = "letter-note"; }
+        if (ok) {
+          st.textContent = "云端没寄成功：" + res.reason + "。信已存进本地信箱，联网后自动补投。";
+          st.className = "letter-note";
+        } else {
+          downloadLetter(l);
+          st.textContent = "云端没寄成功：" + res.reason + "。信没丢：已下载备份，联网恢复后重开页面会自动补投。";
+          st.className = "letter-note";
+        }
       });
     });
   });
@@ -2586,36 +2672,44 @@
     }, function () { $("letterSendStatus").textContent = LT("copyFail"); });
   });
   $("cloudSaveBtn").addEventListener("click", function () {
-    var u = $("cloudUrl").value.trim().replace(/\/+$/, "");
-    var k = $("cloudKey").value.trim();
-    if (!/^https:\/\//.test(u) || !k) {
-      $("cloudStatus").textContent = LT("cloudNeedCfg");
-      $("cloudStatus").className = "letter-note";
-      return;
-    }
-    try { localStorage.setItem(CLOUD_KEY, JSON.stringify({ url: u, key: k })); } catch (e) {}
-    $("cloudStatus").textContent = LT("cloudSaved");
+    var u = normalizeCloudUrl($("cloudUrl").value);
+    try { localStorage.setItem(CLOUD_KEY, JSON.stringify({ url: u, key: CLOUD_BUILTIN_KEYS[0] })); } catch (e) {}
+    $("cloudUrl").value = u;
+    $("cloudStatus").textContent = "已保存 Worker 地址。投递口令已内置，不用再填任何东西。";
     $("cloudStatus").className = "letter-note ok";
   });
   $("cloudTestBtn").addEventListener("click", function () {
-    var c = cloudCfg();
-    if (!cloudReady()) {
-      $("cloudStatus").textContent = LT("cloudNeedCfg");
-      $("cloudStatus").className = "letter-note";
-      return;
-    }
-    $("cloudStatus").textContent = "正在测试…";
-    fetch(c.url + "/ping", { method: "GET" })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        var ok = !!(j && j.ok);
-        $("cloudStatus").textContent = ok ? LT("cloudTestOk") : LT("cloudTestFail");
-        $("cloudStatus").className = ok ? "letter-note ok" : "letter-note";
-      })
-      .catch(function () {
-        $("cloudStatus").textContent = LT("cloudTestFail");
-        $("cloudStatus").className = "letter-note";
+    var url = cloudCfg().url, probe = { id: "diagnose", date: today, text: " " };
+    $("cloudStatus").textContent = "正在测试投递链路…";
+    $("cloudStatus").className = "letter-note";
+    function diagnose(i) {
+      if (i >= CLOUD_BUILTIN_KEYS.length) {
+        $("cloudStatus").textContent = "❌ 投递口令不对：请检查 Worker 的 Secrets → DELIVER_KEY，改完点 Deploy。";
+        return;
+      }
+      cloudPost(url, CLOUD_BUILTIN_KEYS[i], probe, 9000).then(function (res) {
+        var ok = res.ok || (res.status === 400 && res.error === "empty letter");
+        if (ok) {
+          $("cloudStatus").textContent = "✅ 云端接口连通、口令正确，可以寄信了（没有写入测试信）。";
+          $("cloudStatus").className = "letter-note ok";
+        } else if (res.status === 401) {
+          diagnose(i + 1);
+        } else {
+          $("cloudStatus").textContent = "❌ " + cloudErrorText(res);
+          $("cloudStatus").className = "letter-note";
+        }
       });
+    }
+    diagnose(0);
+  });
+  $("cloudRetryBtn").addEventListener("click", function () {
+    $("cloudStatus").textContent = "正在重试待寄的信…";
+    flushPending(function (sent, left) {
+      $("cloudStatus").textContent = sent
+        ? "✅ 已补投 " + sent + " 封信" + (left ? "，还有 " + left + " 封没成功。" : "，全部寄达。")
+        : (left ? "还有 " + left + " 封没寄出去：" + "当前网络仍连不上 Worker，切 4G / 换 WiFi 再试。" : "没有待补投的信。");
+      $("cloudStatus").className = sent ? "letter-note ok" : "letter-note";
+    });
   });
   initCloudUI();
   $("letterFolderBtn").addEventListener("click", function () {
