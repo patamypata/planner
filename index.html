@@ -814,6 +814,18 @@
     <div class="card">
       <h2 data-li18n="howTitle">◆ 回信是怎么来的</h2>
       <p class="letter-sub" data-li18n="howDesc"></p>
+      <div class="letter-note" style="margin-bottom:6px">☁ 云端信箱（推荐）：填一次，手机和电脑都能直接寄信，不必授权文件夹或搬文件。</div>
+      <label style="display:block;font-size:12px;color:var(--muted);margin:8px 0 4px" for="cloudUrl">Worker 地址</label>
+      <input type="text" id="cloudUrl" placeholder="https://xxx.workers.dev" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box">
+      <label style="display:block;font-size:12px;color:var(--muted);margin:8px 0 4px" for="cloudKey">投递口令 DELIVER_KEY</label>
+      <input type="password" id="cloudKey" placeholder="Worker 的 Secrets 里设置的那串" autocomplete="off" style="width:100%;box-sizing:border-box">
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" id="cloudSaveBtn">保存云端信箱</button>
+        <button class="btn ghost" id="cloudTestBtn">测试连接</button>
+      </div>
+      <div class="letter-note" id="cloudStatus"></div>
+      <div class="letter-note" style="margin-top:8px;opacity:.8">这两项只存在当前浏览器本地，不写进公开仓库，也不随存档导出。每台设备各填一次。</div>
+      <hr style="border:0;border-top:1px solid rgba(128,128,128,.25);margin:14px 0">
       <div class="row">
         <button class="btn ghost" id="letterFolderBtn" data-li18n="linkFolder">① 授权信箱文件夹</button>
       </div>
@@ -1109,7 +1121,14 @@
     unreadUnit: "封未读", sealHint: "有一封回信在等你",
     inboxEmpty: "信箱还是空的，写第一封信吧 ✉",
     howTitle: "◆ 回信是怎么来的",
-    howDesc: "回信由 WorkBuddy 每天清晨定时写好，放进手帐目录的 letters/inbox.js；页面第二天第一次打开时自动拆信。首次需授权一次文件夹；不方便授权时，用「复制给 AI」与「手动放入回信」也能完整走通。",
+    howDesc: "回信由 WorkBuddy 每天清晨定时写好，放进手帐目录的 letters/inbox.js；页面第二天第一次打开时自动拆信。寄出的信先进云端信箱，再用「复制给 AI」与「手动放入回信」也能完整走通。",
+    cloudOk: "已寄往云端信箱，明早会有回信。",
+    cloudSaved: "已保存。之后点「寄出」会优先投递到云端信箱。",
+    cloudNeedCfg: "先填好 Worker 地址和投递口令，或直接用「复制给 AI」。",
+    cloudTestOk: "云端信箱连通，可以寄信了。",
+    cloudTestFail: "连不上云端信箱：检查地址、口令，或用手机浏览器试一次。",
+    cloudReadyHint: "云端信箱已配置，寄出会优先投递到这里。",
+    cloudEmptyHint: "还没配置云端信箱；不配也能用「复制给 AI」或本地文件夹通道。",
     linkFolder: "① 授权信箱文件夹", checkReply: "检查新回信", pasteReply: "② 手动放入回信",
     folderOk: "已连接信箱文件夹，之后寄信会自动投进 letters/outbox/",
     folderFail: "未授权或浏览器不支持，可改用「复制给 AI」通道",
@@ -2357,6 +2376,35 @@
       return h || null;
     });
   }
+  /* ---------- 云端信箱（Cloudflare Worker） ---------- */
+  var CLOUD_KEY = "personal-planner-cloudmail";
+  function cloudCfg() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CLOUD_KEY) || "{}");
+      c.url = String(c.url || "").trim().replace(/\/+$/, "");
+      c.key = String(c.key || "").trim();
+      return c;
+    } catch (e) { return { url: "", key: "" }; }
+  }
+  function cloudReady() {
+    var c = cloudCfg();
+    return /^https:\/\//.test(c.url) && !!c.key;
+  }
+  function postCloud(l) {
+    if (!cloudReady()) return Promise.resolve(false);
+    var c = cloudCfg();
+    return fetch(c.url + "/letter", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-deliver-key": c.key },
+      body: JSON.stringify(l)
+    }).then(function (r) { return !!r.ok; }).catch(function () { return false; });
+  }
+  function initCloudUI() {
+    var c = cloudCfg();
+    $("cloudUrl").value = c.url || "";
+    $("cloudKey").value = c.key || "";
+    $("cloudStatus").textContent = cloudReady() ? LT("cloudReadyHint") : LT("cloudEmptyHint");
+  }
   function letterOutName(l) { return "letter_" + l.date + "_" + l.id + ".json"; }
   function writeOutbox(l) {
     return getLetterDir().then(function (dir) {
@@ -2517,10 +2565,16 @@
     $("letterAttach").style.display = "none";
     $("letterAttach").textContent = "";
     renderLetters();
-    writeOutbox(l).then(function (ok) {
-      var st = $("letterSendStatus");
-      if (ok) { st.textContent = LT("sendOk"); st.className = "letter-note ok"; }
-      else { downloadLetter(l); st.textContent = LT("sendFallback"); st.className = "letter-note"; }
+    var st = $("letterSendStatus");
+    postCloud(l).then(function (cloudOk) {
+      if (cloudOk) {
+        st.textContent = LT("cloudOk"); st.className = "letter-note ok";
+        return;
+      }
+      return writeOutbox(l).then(function (ok) {
+        if (ok) { st.textContent = LT("sendOk"); st.className = "letter-note ok"; }
+        else { downloadLetter(l); st.textContent = LT("sendFallback"); st.className = "letter-note"; }
+      });
     });
   });
   $("letterCopyBtn").addEventListener("click", function () {
@@ -2531,6 +2585,39 @@
       $("letterSendStatus").className = "letter-note ok";
     }, function () { $("letterSendStatus").textContent = LT("copyFail"); });
   });
+  $("cloudSaveBtn").addEventListener("click", function () {
+    var u = $("cloudUrl").value.trim().replace(/\/+$/, "");
+    var k = $("cloudKey").value.trim();
+    if (!/^https:\/\//.test(u) || !k) {
+      $("cloudStatus").textContent = LT("cloudNeedCfg");
+      $("cloudStatus").className = "letter-note";
+      return;
+    }
+    try { localStorage.setItem(CLOUD_KEY, JSON.stringify({ url: u, key: k })); } catch (e) {}
+    $("cloudStatus").textContent = LT("cloudSaved");
+    $("cloudStatus").className = "letter-note ok";
+  });
+  $("cloudTestBtn").addEventListener("click", function () {
+    var c = cloudCfg();
+    if (!cloudReady()) {
+      $("cloudStatus").textContent = LT("cloudNeedCfg");
+      $("cloudStatus").className = "letter-note";
+      return;
+    }
+    $("cloudStatus").textContent = "正在测试…";
+    fetch(c.url + "/ping", { method: "GET" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var ok = !!(j && j.ok);
+        $("cloudStatus").textContent = ok ? LT("cloudTestOk") : LT("cloudTestFail");
+        $("cloudStatus").className = ok ? "letter-note ok" : "letter-note";
+      })
+      .catch(function () {
+        $("cloudStatus").textContent = LT("cloudTestFail");
+        $("cloudStatus").className = "letter-note";
+      });
+  });
+  initCloudUI();
   $("letterFolderBtn").addEventListener("click", function () {
     if (!window.showDirectoryPicker) { $("letterFolderStatus").textContent = LT("folderNo"); return; }
     getLetterDir().then(function (d) {
