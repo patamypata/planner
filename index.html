@@ -789,6 +789,7 @@
         <button class="btn ghost" id="letterCheckBtn" data-li18n="checkReply">检查新回信</button>
         <button class="btn ghost" id="letterPasteBtn" data-li18n="pasteReply">手动放入回信</button>
       </div>
+      <div class="letter-note" id="letterCheckStatus"></div>
       <h2 style="margin-bottom:8px"><span data-li18n="listTitle">◆ 往来信件</span></h2>
       <div id="letterList"></div>
     </div>
@@ -2544,28 +2545,49 @@
     return n;
   }
   function loadExternalReplies(done) {
-    /* 本地 file:// 用 letters/inbox.js；部署到 GitHub Pages 时可用仓库根目录的 inbox.js。
-       线上加时间戳，避免浏览器 / CDN 缓存导致第二天读不到新回信。 */
-    var sources = ["letters/inbox.js", "inbox.js"];
+    /* 线上用 fetch 读文本，不再往页面里注入 <script>：
+       部分手机浏览器（微信/夸克内核）会把带 ?t= 的 .js 请求当成文件下载。
+       本地 file:// 仍然走 script 注入（fetch 会被浏览器拦）。 */
+    var sources = ["inbox.js", "letters/inbox.js"];
     var bust = location.protocol === "file:" ? "" : "?t=" + Date.now();
     var tried = 0;
+    function finish(n, ok) { if (done) done(n, ok); }
+    function viaScript() {
+      function nextScript() {
+        if (tried >= sources.length) { finish(0, false); return; }
+        var s = document.createElement("script");
+        s.src = sources[tried++] + bust;
+        s.onload = function () {
+          var n = ingestExternal(window.__PENPAL_LETTERS__ || []);
+          window.__PENPAL_LETTERS__ = [];
+          renderLetters();
+          finish(n, true);
+          if (s.parentNode) s.parentNode.removeChild(s);
+        };
+        s.onerror = function () {
+          if (s.parentNode) s.parentNode.removeChild(s);
+          nextScript();
+        };
+        document.head.appendChild(s);
+      }
+      nextScript();
+    }
+    if (location.protocol === "file:") { viaScript(); return; }
     function next() {
-      if (tried >= sources.length) { if (done) done(0); return; }
+      if (tried >= sources.length) { finish(0, false); return; }
       var src = sources[tried++];
-      var s = document.createElement("script");
-      s.src = src + bust;
-      s.onload = function () {
-        var n = ingestExternal(window.__PENPAL_LETTERS__ || []);
-        window.__PENPAL_LETTERS__ = [];
-        renderLetters();
-        if (done) done(n);
-        if (s.parentNode) s.parentNode.removeChild(s);
-      };
-      s.onerror = function () {
-        if (s.parentNode) s.parentNode.removeChild(s);
-        next();
-      };
-      document.head.appendChild(s);
+      fetch(src + bust, { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.text(); })
+        .then(function (txt) {
+          var arr = [];
+          try {
+            arr = new Function("window", txt + "\nreturn window.__PENPAL_LETTERS__ || [];")({}) || [];
+          } catch (e) { arr = []; }
+          var n = ingestExternal(arr);
+          renderLetters();
+          finish(n, true);
+        })
+        .catch(function () { next(); });
     }
     next();
   }
@@ -2718,7 +2740,17 @@
     });
   });
   $("letterCheckBtn").addEventListener("click", function () {
-    loadExternalReplies(function (n) {
+    var cs = $("letterCheckStatus");
+    cs.textContent = "正在检查云端信箱…";
+    cs.className = "letter-note";
+    loadExternalReplies(function (n, ok) {
+      if (!ok) {
+        cs.textContent = "没读到线上回信文件，检查网络后再点一次；明早第一次打开手帐也会自动拆信。";
+        cs.className = "letter-note";
+      } else {
+        cs.textContent = n ? "收到 " + n + " 封新回信 ✉" : "检查完成，暂时没有新回信，明早再来看看。";
+        cs.className = n ? "letter-note ok" : "letter-note";
+      }
       $("letterFolderStatus").textContent = n ? LT("checkedNew") + n : LT("checkedNone");
       renderLetters();
     });
