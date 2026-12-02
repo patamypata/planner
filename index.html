@@ -2679,8 +2679,8 @@
     $("cloudStatus").className = "letter-note ok";
   });
   $("cloudTestBtn").addEventListener("click", function () {
-    var url = cloudCfg().url, probe = { id: "diagnose", date: today, text: " " };
-    $("cloudStatus").textContent = "正在测试投递链路…";
+    var probe = { id: "diagnose_" + Date.now(), date: today, persona: "诊断", text: "[连通性测试·请忽略]" };
+    $("cloudStatus").textContent = "正在测试投递链路（地址 / 口令 / KV）…";
     $("cloudStatus").className = "letter-note";
     function diagnose(i) {
       if (i >= CLOUD_BUILTIN_KEYS.length) {
@@ -2688,9 +2688,8 @@
         return;
       }
       cloudPost(url, CLOUD_BUILTIN_KEYS[i], probe, 9000).then(function (res) {
-        var ok = res.ok || (res.status === 400 && res.error === "empty letter");
-        if (ok) {
-          $("cloudStatus").textContent = "✅ 云端接口连通、口令正确，可以寄信了（没有写入测试信）。";
+        if (res.ok) {
+          $("cloudStatus").textContent = "✅ 全链路正常：地址、口令、KV 都通了，可以寄信（测试信会被自动忽略）。";
           $("cloudStatus").className = "letter-note ok";
         } else if (res.status === 401) {
           diagnose(i + 1);
